@@ -15,6 +15,7 @@ The app listens to Homey device and zone changes through `homey-api`, keeps a lo
 - The Homey Web API is a core integration dependency. Before changing device discovery, capability subscriptions/writes, driver lookup, zone topology, refresh, or API lifecycle code, read [Homey API managers in VThermo](docs/homey-api-managers.md) and consult the official [ManagerDevices](https://athombv.github.io/node-homey-api/HomeyAPIV2.ManagerDevices.html), [ManagerDrivers](https://athombv.github.io/node-homey-api/HomeyAPIV2.ManagerDrivers.html), and [ManagerZones](https://athombv.github.io/node-homey-api/HomeyAPIV2.ManagerZones.html) references.
 - The official links above describe `HomeyAPIV2`, while this app currently uses `homey-api` 3.x and `HomeyAPIV3Local` types. Verify version-specific signatures and payload behavior in the installed package; do not assume V2 and V3 Local are identical.
 - Install dependencies with `npm ci` when a clean install is needed.
+- CI (`.github/workflows/validate.yml`) calls the shared workflow `homey-app.yml` in https://github.com/balmli/.github: `npm ci`, a production dependency audit, build, `npm run lint && npm run test:typecheck`, `npm test --ignore-scripts` and Homey `publish`-level validation. Change the shared checks there, not in this repository.
 - Useful commands:
     - `npm run build` — TypeScript compilation to `.homeybuild/`.
     - `npm run format` — format supported repository files with Prettier.

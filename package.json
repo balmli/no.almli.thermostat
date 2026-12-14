@@ -30,8 +30,8 @@
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^4.1.10",
     "eslint": "^10.7.0",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.64.0",
     "vitest": "^4.1.10"

@@ -1,4 +1,7 @@
 {
+  "1.12.0": {
+    "en": "New VThermo setting \"Turn heaters off when switched off\" (on by default). Uncheck it if you want VThermo to leave your heaters alone when it is switched off. Also improved stability."
+  },
   "1.11.2": {
     "en": "Fixed bug in capability instance handling."
   },

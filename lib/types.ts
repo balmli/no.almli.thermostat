@@ -209,6 +209,7 @@ export class DeviceSettings {
     hysteresis?: number;
     invert?: boolean;
     onoffEnabled?: boolean;
+    onoffTurnsOffHeaters?: boolean;
     deviceDelay?: number;
 }
 

@@ -13,6 +13,8 @@ export class DeviceSettingsMapper {
                 t.sub_zones = new DeviceSettingssZone();
                 t.sub_zones.clazz = settings.devices_sub_zones_heaters;
                 t.sub_zones.thermostats = settings.devices_sub_zones_thermostats;
+
+                t.onoffTurnsOffHeaters = settings.onoff_turns_off_heaters;
             } else if (driverId === DRIVER_VHUMIDITY) {
                 t.zone = new DeviceSettingssZone();
                 t.zone.clazz = true;

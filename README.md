@@ -167,6 +167,7 @@ Select temperature sensors from the sub zones of the virtual thermostat, just on
 - Hysteresis: use a positive value to avoid switching the thermostat on and off too often. Example: with a value of 0.5 and a target temperature of 20.0 °C, the thermostat switches on below 19.5 °C and off above 20.5 °C. A value of 0 is supported and switches whenever the temperature crosses the target, but it can cause rapid switching and may reduce relay or heater lifetime. At exactly the target, the current state is retained.
 - Invert switch: check this and the thermostat will switch on if above the target, and switch off if below the target.
 - On / off enabled: uncheck this to disable the thermostat On / Off - switch.
+- Keep heaters off while switched off: when checked (default), switching the thermostat off turns the controlled heaters off and keeps them off. When unchecked, the heaters are turned off once if the thermostat was heating, and are then left alone until it is switched on again. You, a Flow or the heater's own thermostat can then control them. Physical thermostats controlled by the virtual thermostat follow the same rule.
 
 #### Timing
 

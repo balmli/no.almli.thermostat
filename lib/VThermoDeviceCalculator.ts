@@ -269,7 +269,12 @@ export class VThermoDeviceCalculator extends DeviceCalculator {
 
         const mainOnoff = device.getLocalCapabilityValue('onoff');
         if (deviceSettings.onoffEnabled && mainOnoff?.value === false) {
-            this.addSwitchingRequests(device, zone, deviceSettings, requests, false);
+            // Devices paired before this setting existed have no value, and keep the default (true).
+            const keepOff = deviceSettings.onoffTurnsOffHeaters !== false;
+            const wasHeating = device.getLocalCapabilityValue(CAPABILITY_ACTIVE)?.value === true;
+            if (keepOff || wasHeating) {
+                this.addSwitchingRequests(device, zone, deviceSettings, requests, false);
+            }
             return requests;
         }
 

@@ -254,10 +254,15 @@ describe('VThermoDeviceCalculator switching', () => {
     describe('with the on/off switch off and a heater that is on', () => {
         const root = makeZone('root');
 
-        function makeScenario(options: {active: boolean; capabilities?: Record<string, unknown>}) {
+        function makeScenario(options: {
+            active: boolean;
+            turnsOffHeaters?: boolean;
+            capabilities?: Record<string, unknown>;
+        }) {
             const vthermo = makeVThermo({
                 capabilities: {onoff: false, [CAPABILITY_ACTIVE]: options.active, ...options.capabilities},
                 deviceSettings: {
+                    onoffTurnsOffHeaters: options.turnsOffHeaters,
                     zone: {clazz: true, thermostats: true},
                 },
             });
@@ -280,35 +285,43 @@ describe('VThermoDeviceCalculator switching', () => {
             return {vthermo, calculate, turnOnAgain};
         }
 
+        const vthermoIdle = ['vthermo', CAPABILITY_ACTIVE, false];
         const outputsOff = [
             ['heater', 'onoff', false],
             ['physical', 'target_temperature', 18],
         ];
 
-        it('leaves outputs alone when VThermo was idle', () => {
-            const {calculate} = makeScenario({active: false});
-            expect(calculate()).toEqual([]);
+        it.each([true, undefined])('keeps outputs off when the setting is %s', turnsOffHeaters => {
+            const {calculate, turnOnAgain} = makeScenario({
+                active: false,
+                turnsOffHeaters,
+                capabilities: {target_temperature: null, measure_temperature: null},
+            });
+            expect(calculate()).toEqual(outputsOff);
+            turnOnAgain();
+            expect(calculate()).toEqual(outputsOff);
         });
 
-        it.each([20, null])(
-            'turns outputs off only once when VThermo was heating (temperature %s)',
+        it.each([10, 20, 30, null])(
+            'never touches outputs when the setting is disabled (temperature %s)',
             measure_temperature => {
-                const {calculate, turnOnAgain} = makeScenario({
-                    active: true,
-                    capabilities: {measure_temperature},
-                });
-                expect(calculate()).toEqual([['vthermo', CAPABILITY_ACTIVE, false], ...outputsOff]);
-                turnOnAgain();
-                expect(calculate()).toEqual([]);
+                const capabilities = {measure_temperature};
+                const idle = makeScenario({active: false, turnsOffHeaters: false, capabilities});
+                expect(idle.calculate()).toEqual([]);
+
+                const heating = makeScenario({active: true, turnsOffHeaters: false, capabilities});
+                expect(heating.calculate()).toEqual([vthermoIdle]);
+                expect(heating.calculate()).toEqual([]);
             },
         );
 
-        it('controls heaters again when VThermo is switched back on', () => {
+        it('takes over the outputs again when VThermo is switched back on', () => {
             const {vthermo, calculate} = makeScenario({
-                active: false,
+                active: true,
+                turnsOffHeaters: false,
                 capabilities: {measure_temperature: 21},
             });
-            expect(calculate()).toEqual([]);
+            expect(calculate()).toEqual([vthermoIdle]);
             vthermo.getLocalCapabilityValue('onoff').value = true;
             expect(calculate()).toEqual(outputsOff);
         });

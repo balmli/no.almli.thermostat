@@ -269,10 +269,12 @@ export class VThermoDeviceCalculator extends DeviceCalculator {
 
         const mainOnoff = device.getLocalCapabilityValue('onoff');
         if (deviceSettings.onoffEnabled && mainOnoff?.value === false) {
-            // Turn outputs off once if VThermo was heating. After that, leave them to the user, Flows
-            // or the heater's own thermostat until VThermo is switched on again.
-            if (device.getLocalCapabilityValue(CAPABILITY_ACTIVE)?.value === true) {
+            // Devices paired before this setting existed may have no value, and keep the default (true).
+            if (deviceSettings.onoffTurnsOffHeaters !== false) {
                 this.addSwitchingRequests(device, zone, deviceSettings, requests, false);
+            } else {
+                // Stop controlling the outputs without touching them.
+                this.addActiveRequest(device, requests, false);
             }
             return requests;
         }
@@ -306,14 +308,17 @@ export class VThermoDeviceCalculator extends DeviceCalculator {
         requests: DeviceRequests,
         onoff: boolean,
     ): void {
+        this.addActiveRequest(device, requests, onoff);
+        this.heatersDeviceRequests(onoff, zone, deviceSettings, requests);
+        this.thermostatsDeviceRequests(onoff, zone, deviceSettings, requests);
+    }
+
+    private addActiveRequest(device: Device, requests: DeviceRequests, onoff: boolean): void {
         const dr = this.updateAndCreateDeviceRequestIfChanged(device, CAPABILITY_ACTIVE, onoff);
         if (dr) {
             dr.trigger = `vt_onoff_${dr.value ? 'true' : 'false'}`;
         }
         requests.addRequest(dr);
-
-        this.heatersDeviceRequests(onoff, zone, deviceSettings, requests);
-        this.thermostatsDeviceRequests(onoff, zone, deviceSettings, requests);
     }
 
     /**

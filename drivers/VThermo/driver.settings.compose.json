@@ -244,10 +244,6 @@
       {
         "$extends": "onoff_enabled",
         "id": "onoff_enabled"
-      },
-      {
-        "$extends": "onoff_turns_off_heaters",
-        "id": "onoff_turns_off_heaters"
       }
     ]
   },

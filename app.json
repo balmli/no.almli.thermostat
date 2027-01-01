@@ -1267,17 +1267,6 @@
               "hint": {
                 "en": "When unchecked, the device cannot be turned off and its on/off switch will remain on."
               }
-            },
-            {
-              "id": "onoff_turns_off_heaters",
-              "type": "checkbox",
-              "label": {
-                "en": "Keep heaters off while switched off"
-              },
-              "value": true,
-              "hint": {
-                "en": "When checked, switching this thermostat off turns the heaters off and keeps them off. When unchecked, heaters are turned off once if the thermostat was heating, and are then left alone until it is switched on again. This lets you or a Flow control them."
-              }
             }
           ]
         },

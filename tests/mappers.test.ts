@@ -71,7 +71,6 @@ describe('settings mappers', () => {
                 hysteresis: 0.25,
                 invert: true,
                 onoff_enabled: true,
-                onoff_turns_off_heaters: false,
                 device_delay: 500,
             }),
         ).toEqual({
@@ -82,7 +81,6 @@ describe('settings mappers', () => {
             hysteresis: 0.25,
             invert: true,
             onoffEnabled: true,
-            onoffTurnsOffHeaters: false,
             deviceDelay: 500,
         });
     });

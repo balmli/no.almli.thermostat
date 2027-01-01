@@ -269,10 +269,9 @@ export class VThermoDeviceCalculator extends DeviceCalculator {
 
         const mainOnoff = device.getLocalCapabilityValue('onoff');
         if (deviceSettings.onoffEnabled && mainOnoff?.value === false) {
-            // Devices paired before this setting existed have no value, and keep the default (true).
-            const keepOff = deviceSettings.onoffTurnsOffHeaters !== false;
-            const wasHeating = device.getLocalCapabilityValue(CAPABILITY_ACTIVE)?.value === true;
-            if (keepOff || wasHeating) {
+            // Turn outputs off once if VThermo was heating. After that, leave them to the user, Flows
+            // or the heater's own thermostat until VThermo is switched on again.
+            if (device.getLocalCapabilityValue(CAPABILITY_ACTIVE)?.value === true) {
                 this.addSwitchingRequests(device, zone, deviceSettings, requests, false);
             }
             return requests;

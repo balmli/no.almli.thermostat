@@ -251,36 +251,13 @@ describe('VThermoDeviceCalculator switching', () => {
         expect(calculator().calculateHeaterSwitching(noMeasurement, root).getRequests()).toEqual([]);
     });
 
-    it('turns controlled heaters off when VThermo is switched off without a usable temperature', () => {
-        const root = makeZone('root');
-        const vthermo = makeVThermo({
-            capabilities: {
-                onoff: false,
-                [CAPABILITY_ACTIVE]: false,
-                target_temperature: null,
-                measure_temperature: null,
-            },
-        });
-        const heater = makeDevice({id: 'heater', deviceClass: DeviceClass.heater, capabilities: {onoff: true}});
-        const requests = new VThermoDeviceCalculator(new Zones(), makeDevicesStub([vthermo, heater]))
-            .calculateHeaterSwitching(vthermo, root)
-            .getRequests();
-
-        expect(requests).toEqual([expect.objectContaining({id: 'heater', capabilityId: 'onoff', value: false})]);
-    });
-
     describe('with the on/off switch off and a heater that is on', () => {
         const root = makeZone('root');
 
-        function makeScenario(options: {
-            active: boolean;
-            turnsOffHeaters?: boolean;
-            capabilities?: Record<string, unknown>;
-        }) {
+        function makeScenario(options: {active: boolean; capabilities?: Record<string, unknown>}) {
             const vthermo = makeVThermo({
                 capabilities: {onoff: false, [CAPABILITY_ACTIVE]: options.active, ...options.capabilities},
                 deviceSettings: {
-                    onoffTurnsOffHeaters: options.turnsOffHeaters,
                     zone: {clazz: true, thermostats: true},
                 },
             });
@@ -308,24 +285,16 @@ describe('VThermoDeviceCalculator switching', () => {
             ['physical', 'target_temperature', 18],
         ];
 
-        it.each([true, undefined])('keeps outputs off at every calculation when the setting is %s', turnsOffHeaters => {
-            const {calculate, turnOnAgain} = makeScenario({active: false, turnsOffHeaters});
-            expect(calculate()).toEqual(outputsOff);
-            turnOnAgain();
-            expect(calculate()).toEqual(outputsOff);
-        });
-
-        it('leaves outputs alone when the setting is disabled and VThermo was idle', () => {
-            const {calculate} = makeScenario({active: false, turnsOffHeaters: false});
+        it('leaves outputs alone when VThermo was idle', () => {
+            const {calculate} = makeScenario({active: false});
             expect(calculate()).toEqual([]);
         });
 
         it.each([20, null])(
-            'turns outputs off only once when the setting is disabled and VThermo was heating (temperature %s)',
+            'turns outputs off only once when VThermo was heating (temperature %s)',
             measure_temperature => {
                 const {calculate, turnOnAgain} = makeScenario({
                     active: true,
-                    turnsOffHeaters: false,
                     capabilities: {measure_temperature},
                 });
                 expect(calculate()).toEqual([['vthermo', CAPABILITY_ACTIVE, false], ...outputsOff]);
@@ -334,10 +303,9 @@ describe('VThermoDeviceCalculator switching', () => {
             },
         );
 
-        it('controls heaters again when VThermo is switched back on with the setting disabled', () => {
+        it('controls heaters again when VThermo is switched back on', () => {
             const {vthermo, calculate} = makeScenario({
                 active: false,
-                turnsOffHeaters: false,
                 capabilities: {measure_temperature: 21},
             });
             expect(calculate()).toEqual([]);
